@@ -72,6 +72,17 @@
 3. 在 **Build and deployment → Source** 选择 **Deploy from a branch**，分支选 `main`，目录选 **`/docs`**，点击 **Save**。
 4. 等待 1 分钟即可通过 `https://<你的用户名>.github.io/<仓库名>/` 访问 Snowfall 官网！
 
+## 🤖 使用其他 AI 编程工具一键部署
+
+如果你习惯使用 **Antigravity / Cursor / Claude Code / Windsurf / Trae / GitHub Copilot** 等 AI 编程工具，只需打开一个空目录，把下面这段提示词直接发给 AI 即可自动克隆、编译、启动或打包：
+
+```text
+请帮我从 GitHub 仓库 https://github.com/hfy925504732-sys/Snowfall 一键部署并运行 Snowfall（Windows 桌面雪景应用）：
+1. 克隆该仓库到当前工作目录（若未装 git 则直接下载源码 zip 解压）；
+2. 检查本机 .NET 8 SDK 环境并编译 SnowDesktop/SnowDesktop.csproj (Release)；
+3. 直接帮我启动运行；如需独立打包，执行自包含单文件 publish。
+```
+
 ## 🔧 本地源码构建与重新打包
 
 ```powershell

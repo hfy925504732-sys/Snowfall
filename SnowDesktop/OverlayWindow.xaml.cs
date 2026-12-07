@@ -237,19 +237,6 @@ public partial class OverlayWindow : Window
         {
             _windowTracker.Poll();
         }
-
-        // 每 100ms 维持悬浮窗在澄台 ClearDock 之上，避免鼠标悬停 Dock 放大动画时将雪景层压到下层
-        if (!_fullscreenSleeping && !_userPaused && _hwnd != IntPtr.Zero)
-        {
-            Win32Interop.SetWindowPos(
-                _hwnd,
-                Win32Interop.HWND_TOPMOST,
-                0,
-                0,
-                0,
-                0,
-                Win32Interop.SWP_NOMOVE | Win32Interop.SWP_NOSIZE | Win32Interop.SWP_NOACTIVATE);
-        }
     }
 
     private void OnFullscreenCheckTick(object? sender, EventArgs e)
@@ -261,17 +248,30 @@ public partial class OverlayWindow : Window
             UpdateLoopRunState();
         }
 
-        // 保持悬浮窗位于 Dock 栏、灵动胶囊等其他 Topmost 窗口之上（仍完全鼠标穿透不抢焦点）
+        // 仅在未休眠且前台为澄台 ClearDock 时温和恢复置顶，避免频繁强抢顶层干扰截图工具捕捉窗口
         if (!_fullscreenSleeping && !_userPaused && _hwnd != IntPtr.Zero)
         {
-            Win32Interop.SetWindowPos(
-                _hwnd,
-                Win32Interop.HWND_TOPMOST,
-                0,
-                0,
-                0,
-                0,
-                Win32Interop.SWP_NOMOVE | Win32Interop.SWP_NOSIZE | Win32Interop.SWP_NOACTIVATE);
+            IntPtr fg = Win32Interop.GetForegroundWindow();
+            if (fg != IntPtr.Zero)
+            {
+                Win32Interop.GetWindowThreadProcessId(fg, out uint pid);
+                try
+                {
+                    using var p = Process.GetProcessById((int)pid);
+                    if (p.ProcessName.Contains("ClearDock", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Win32Interop.SetWindowPos(
+                            _hwnd,
+                            Win32Interop.HWND_TOPMOST,
+                            0,
+                            0,
+                            0,
+                            0,
+                            Win32Interop.SWP_NOMOVE | Win32Interop.SWP_NOSIZE | Win32Interop.SWP_NOACTIVATE);
+                    }
+                }
+                catch { }
+            }
         }
     }
 

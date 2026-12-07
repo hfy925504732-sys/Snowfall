@@ -392,6 +392,58 @@
       color: #ffe8b0;
     }
 
+    /* AI 一键部署教程区 */
+    .ai-box {
+      background: var(--card-bg);
+      border: 1px solid rgba(114, 186, 255, 0.28);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+    }
+
+    .ai-tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .ai-tag {
+      font-size: 12.5px;
+      color: #d6ebff;
+      background: rgba(58, 149, 255, 0.16);
+      border: 1px solid rgba(120, 192, 255, 0.32);
+      border-radius: 999px;
+      padding: 4px 12px;
+    }
+
+    .prompt-card {
+      position: relative;
+      background: rgba(6, 14, 28, 0.85);
+      border: 1px solid rgba(140, 198, 255, 0.22);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 12px;
+    }
+
+    .prompt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .prompt-code {
+      font-family: "Cascadia Code", Consolas, "Microsoft YaHei UI", monospace;
+      font-size: 13px;
+      color: #dff0ff;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.6;
+    }
+
     /* 下载卡片 */
     .download-panel {
       background: linear-gradient(145deg, rgba(22, 48, 84, 0.78), rgba(11, 24, 44, 0.88));
@@ -462,6 +514,7 @@
           <a href="#features">核心功能</a>
           <a href="#gestures">互动玩法</a>
           <a href="#install">安装教程</a>
+          <a href="#ai-deploy">AI 一键部署</a>
           <a href="#download">立即下载</a>
         </nav>
       </div>
@@ -613,6 +666,38 @@
         </div>
       </section>
 
+      <section id="ai-deploy">
+        <h2 class="section-title">🤖 使用其他 AI 编程工具一键部署与二开</h2>
+        <p class="section-sub">想自己改雪花样式、加新角色或直接从源码一键构建？把下面这段提示词直接发给任意 AI 编程助手即可自动完成</p>
+
+        <div class="ai-box">
+          <div class="ai-tools-row">
+            <span class="ai-tag">Antigravity</span>
+            <span class="ai-tag">Cursor</span>
+            <span class="ai-tag">Claude Code</span>
+            <span class="ai-tag">Windsurf</span>
+            <span class="ai-tag">Trae</span>
+            <span class="ai-tag">GitHub Copilot</span>
+          </div>
+
+          <p style="font-size: 14px; color: var(--text-sub); margin-bottom: 14px;">
+            <strong>操作方法：</strong>新建一个空文件夹并在你常用的 AI 编程工具中打开，点击下方「一键复制提示词」直接发送给 AI，AI 会自动克隆仓库、检查 .NET 8 环境、编译运行或打包独立安装包。
+          </p>
+
+          <div class="prompt-card">
+            <div class="prompt-header">
+              <span>📋 AI 一键部署提示词（可直接复制发送）</span>
+              <button id="copy-ai-prompt-btn" class="copy-btn" type="button">一键复制提示词</button>
+            </div>
+            <div id="ai-prompt-text" class="prompt-code">请帮我从 GitHub 仓库 https://github.com/hfy925504732-sys/Snowfall 一键部署并运行 Snowfall（Windows 桌面雪景应用）：
+1. 克隆该仓库到当前工作目录（若本机未安装 git，请帮我直接下载源码压缩包并解压）；
+2. 检查本机是否已安装 .NET 8 SDK（若未安装请自动引导安装）；
+3. 执行 dotnet build SnowDesktop/SnowDesktop.csproj -c Release 验证编译通过；
+4. 直接帮我启动编译好的 Snowfall.exe；如需要分享给其他电脑，请再执行 dotnet publish SnowDesktop/SnowDesktop.csproj -c Release -r win-x64 --self-contained true -p:EnableCompressionInSingleFile=true -o publish/win-x64 生成内置 .NET 8 的单文件绿色版。</div>
+          </div>
+        </div>
+      </section>
+
       <section id="download">
         <div class="download-panel">
           <h2 class="section-title" style="margin-bottom: 10px;">准备好让桌面下雪了吗？</h2>
@@ -694,6 +779,17 @@
           });
         });
       }
+      // AI 一键部署提示词复制按钮
+      const copyPromptBtn = document.getElementById("copy-ai-prompt-btn");
+      const promptText = document.getElementById("ai-prompt-text");
+      if (copyPromptBtn && promptText) {
+        copyPromptBtn.addEventListener("click", () => {
+          navigator.clipboard?.writeText(promptText.textContent.trim()).then(() => {
+            copyPromptBtn.textContent = "已复制 ✓";
+            setTimeout(() => (copyPromptBtn.textContent = "一键复制提示词"), 1800);
+          });
+        });
+      }
     })();
 
     // 页面轻盈背景飘雪动效
@@ -753,6 +849,17 @@
         requestAnimationFrame(loop);
       }
       requestAnimationFrame(loop);
+      // AI 一键部署提示词复制按钮
+      const copyPromptBtn = document.getElementById("copy-ai-prompt-btn");
+      const promptText = document.getElementById("ai-prompt-text");
+      if (copyPromptBtn && promptText) {
+        copyPromptBtn.addEventListener("click", () => {
+          navigator.clipboard?.writeText(promptText.textContent.trim()).then(() => {
+            copyPromptBtn.textContent = "已复制 ✓";
+            setTimeout(() => (copyPromptBtn.textContent = "一键复制提示词"), 1800);
+          });
+        });
+      }
     })();
   </script>
 </body>

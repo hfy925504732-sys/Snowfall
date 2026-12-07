@@ -258,11 +258,46 @@ internal static class Win32Interop
             return false;
         }
 
-        // 排除本软件自身窗口（如控制面板）及澄台 / 壁纸引擎进程
+        // 排除本软件自身窗口（如控制面板）及澄台 / 壁纸引擎进程；检测到截图工具时立刻休眠让出窗口捕捉
         GetWindowThreadProcessId(fg, out uint fgPid);
         if (fgPid == (uint)Environment.ProcessId)
         {
             return false;
+        }
+
+        string fgProcName = "";
+        if (fgPid != 0)
+        {
+            try
+            {
+                using var proc = System.Diagnostics.Process.GetProcessById((int)fgPid);
+                fgProcName = proc.ProcessName;
+            }
+            catch { }
+        }
+
+        // 常见截图工具处于前台时立即隐藏雪景层，确保截图工具可 100% 自动捕捉底层应用窗口
+        if (fgProcName.Contains("SnippingTool", StringComparison.OrdinalIgnoreCase)
+            || fgProcName.Contains("ScreenClippingHost", StringComparison.OrdinalIgnoreCase)
+            || fgProcName.Contains("Snipaste", StringComparison.OrdinalIgnoreCase)
+            || fgProcName.Contains("PixPin", StringComparison.OrdinalIgnoreCase)
+            || fgProcName.Contains("ShareX", StringComparison.OrdinalIgnoreCase)
+            || fgProcName.Contains("FastStone", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        var cls = new StringBuilder(64);
+        int len = GetClassName(fg, cls, cls.Capacity);
+        string clsName = len > 0 ? cls.ToString() : "";
+
+        // 微信 / QQ 截图全屏遮罩类名检测 -> 立刻隐藏雪景层让出自动窗口识别
+        if (clsName.Contains("ScreenShot", StringComparison.OrdinalIgnoreCase)
+            || clsName.Contains("Snapshot", StringComparison.OrdinalIgnoreCase)
+            || clsName.Contains("WeChatCapture", StringComparison.OrdinalIgnoreCase)
+            || clsName.Contains("Capture", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
         }
 
         // 透明分层窗口（如 ClearDock 全屏透明层、桌面小组件等）不触发休眠
@@ -272,30 +307,15 @@ internal static class Win32Interop
             return false;
         }
 
-        if (fgPid != 0)
+        if (fgProcName.Contains("ClearDock", StringComparison.OrdinalIgnoreCase)
+            || fgProcName.Contains("wallpaper", StringComparison.OrdinalIgnoreCase))
         {
-            try
-            {
-                using var proc = System.Diagnostics.Process.GetProcessById((int)fgPid);
-                string pname = proc.ProcessName;
-                if (pname.Contains("ClearDock", StringComparison.OrdinalIgnoreCase)
-                    || pname.Contains("wallpaper", StringComparison.OrdinalIgnoreCase))
-                {
-                    return false;
-                }
-            }
-            catch { }
+            return false;
         }
 
-        var cls = new StringBuilder(64);
-        int len = GetClassName(fg, cls, cls.Capacity);
-        if (len > 0)
+        if (clsName == "Progman" || clsName == "WorkerW" || clsName == "Shell_TrayWnd" || clsName == "Shell_SecondaryTrayWnd")
         {
-            string name = cls.ToString();
-            if (name == "Progman" || name == "WorkerW" || name == "Shell_TrayWnd" || name == "Shell_SecondaryTrayWnd")
-            {
-                return false;
-            }
+            return false;
         }
 
         if (!TryGetExtendedFrameBounds(fg, out var fgRect))
