@@ -276,29 +276,9 @@ internal static class Win32Interop
             catch { }
         }
 
-        // 常见截图工具处于前台时立即隐藏雪景层，确保截图工具可 100% 自动捕捉底层应用窗口
-        if (fgProcName.Contains("SnippingTool", StringComparison.OrdinalIgnoreCase)
-            || fgProcName.Contains("ScreenClippingHost", StringComparison.OrdinalIgnoreCase)
-            || fgProcName.Contains("Snipaste", StringComparison.OrdinalIgnoreCase)
-            || fgProcName.Contains("PixPin", StringComparison.OrdinalIgnoreCase)
-            || fgProcName.Contains("ShareX", StringComparison.OrdinalIgnoreCase)
-            || fgProcName.Contains("FastStone", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
         var cls = new StringBuilder(64);
         int len = GetClassName(fg, cls, cls.Capacity);
         string clsName = len > 0 ? cls.ToString() : "";
-
-        // 微信 / QQ 截图全屏遮罩类名检测 -> 立刻隐藏雪景层让出自动窗口识别
-        if (clsName.Contains("ScreenShot", StringComparison.OrdinalIgnoreCase)
-            || clsName.Contains("Snapshot", StringComparison.OrdinalIgnoreCase)
-            || clsName.Contains("WeChatCapture", StringComparison.OrdinalIgnoreCase)
-            || clsName.Contains("Capture", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
 
         // 透明分层窗口（如 ClearDock 全屏透明层、桌面小组件等）不触发休眠
         long fgExStyle = GetWindowLongPtr(fg, GWL_EXSTYLE).ToInt64();

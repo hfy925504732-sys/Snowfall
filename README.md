@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://hfy925504732-sys.github.io/Snowfall/"><strong>🌐 在线官网与使用教程</strong></a> ·
-  <a href="https://pan.quark.cn/s/2962c4a051f4"><strong>☁ 夸克网盘高速下载</strong></a> ·
+  <a href="https://pan.quark.cn/s/72c934662916"><strong>☁ 夸克网盘高速下载</strong></a> ·
   <a href="https://github.com/hfy925504732-sys/Snowfall/releases/download/v1.0.0/Snowfall_Setup.exe"><strong>⬇ GitHub 安装包直链</strong></a>
 </p>
 
@@ -20,7 +20,7 @@
 
 > **更换网盘链接位置**：修改下方链接，并同步修改 `docs/index.html` 顶部的 `DOWNLOAD_CONFIG` 即可。
 
-- **夸克网盘（国内高速）**：[点击前往夸克网盘下载 Snowfall_Setup.exe](https://pan.quark.cn/s/2962c4a051f4)
+- **夸克网盘（国内高速）**：[点击前往夸克网盘下载 Snowfall_Setup.exe](https://pan.quark.cn/s/72c934662916)
 - **GitHub Releases 直链**：[直接下载 Snowfall_Setup.exe (v1.0.0)](https://github.com/hfy925504732-sys/Snowfall/releases/download/v1.0.0/Snowfall_Setup.exe)
 
 ---

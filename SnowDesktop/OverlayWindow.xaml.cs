@@ -24,7 +24,11 @@ public partial class OverlayWindow : Window
     private readonly DispatcherTimer _fullscreenCheckTimer;
     private readonly Stopwatch _frameWatch = new();
 
+    private const int WM_NCHITTEST = 0x0084;
+    private static readonly IntPtr HTTRANSPARENT = new(-1);
+
     private IntPtr _hwnd;
+    private HwndSource? _hwndSource;
     private Win32Interop.RECT _monitorRect;
     private Win32Interop.RECT _workRect;
 
@@ -126,7 +130,22 @@ public partial class OverlayWindow : Window
                  | Win32Interop.WS_EX_NOACTIVATE;
         Win32Interop.SetWindowLongPtr(_hwnd, Win32Interop.GWL_EXSTYLE, new IntPtr(exStyle));
 
+        // 挂钩 WndProc 拦截 WM_NCHITTEST 返回 HTTRANSPARENT (-1)，
+        // 让微信/QQ/Snipaste/Windows 截图工具的窗口探测 100% 穿透至底层应用窗口
+        _hwndSource = HwndSource.FromHwnd(_hwnd);
+        _hwndSource?.AddHook(WndProc);
+
         AlignToPrimaryMonitor();
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == WM_NCHITTEST)
+        {
+            handled = true;
+            return HTTRANSPARENT;
+        }
+        return IntPtr.Zero;
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -319,6 +338,8 @@ public partial class OverlayWindow : Window
         _disposed = true;
 
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+        _hwndSource?.RemoveHook(WndProc);
+        _hwndSource = null;
         _renderTimer.Stop();
         _windowPollTimer.Stop();
         _fullscreenCheckTimer.Stop();
