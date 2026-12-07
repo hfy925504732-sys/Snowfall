@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snowfall — Windows 轻量级桌面雪景与冬日微生态</title>
+  <meta name="description" content="Snowfall 是一款 Windows 10/11 轻量级桌面雪景互动软件：真实六瓣雪花、窗口与 Dock 栏奶油厚雪、企鹅/白熊/驯鹿/精灵萌宠、推雪车、圣诞雪橇撒礼物盒与 3D 旋转圣诞树。" />
+  <style>
+    :root {
+      --bg-deep: #071120;
+      --bg-mid: #0d1d35;
+      --card-bg: rgba(16, 32, 56, 0.62);
+      --card-border: rgba(140, 198, 255, 0.18);
+      --text-main: #f1f7ff;
+      --text-sub: #a9c4e2;
+      --text-muted: #7898bc;
+      --accent: #4aa3ff;
+      --accent-glow: rgba(74, 163, 255, 0.35);
+      --quark: #3b82f6;
+      --warm-gold: #ffd166;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at 20% 10%, #15345c 0%, var(--bg-mid) 42%, var(--bg-deep) 100%);
+      min-height: 100vh;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* 背景飘雪画布 */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 顶部导航 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(7, 17, 32, 0.68);
+      border-bottom: 1px solid rgba(140, 198, 255, 0.12);
+    }
+
+    .nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #12294d 0%, #2b64ab 100%);
+      border: 1px solid rgba(168, 220, 255, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      box-shadow: 0 4px 14px rgba(42, 118, 210, 0.38);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+    }
+
+    .nav-links a {
+      color: var(--text-sub);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: #ffffff;
+    }
+
+    /* Hero 区域 */
+    .hero {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 78px 24px 64px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #cfe7ff;
+      background: rgba(74, 163, 255, 0.14);
+      border: 1px solid rgba(132, 198, 255, 0.32);
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-size: clamp(36px, 6vw, 56px);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(180deg, #ffffff 0%, #c6e2ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 18px;
+    }
+
+    .hero-desc {
+      max-width: 680px;
+      margin: 0 auto 34px;
+      font-size: 17px;
+      color: var(--text-sub);
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3a95ff 0%, #2563eb 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 28px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 14px 34px rgba(58, 149, 255, 0.52);
+    }
+
+    .btn-secondary {
+      background: rgba(24, 46, 78, 0.72);
+      color: #e4f1ff;
+      border-color: rgba(140, 198, 255, 0.28);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(34, 62, 102, 0.85);
+    }
+
+    .meta-row {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    /* 通用区块 */
+    section {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 46px 24px;
+    }
+
+    .section-title {
+      font-size: 28px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .section-sub {
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 15px;
+      margin-bottom: 36px;
+    }
+
+    /* 实机效果展示 */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: 1.75fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .showcase-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      backdrop-filter: blur(12px);
+    }
+
+    .showcase-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid rgba(140, 198, 255, 0.2);
+      display: block;
+    }
+
+    .showcase-caption {
+      font-size: 13px;
+      color: var(--text-sub);
+      text-align: center;
+    }
+
+    @media (max-width: 820px) {
+      .showcase-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 功能网格 */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .card:hover {
+      border-color: rgba(140, 206, 255, 0.42);
+      transform: translateY(-3px);
+    }
+
+    .card-emoji {
+      font-size: 28px;
+      margin-bottom: 12px;
+      display: inline-block;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      margin-bottom: 8px;
+      color: #f4f9ff;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    /* 手势速查表 */
+    .gesture-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .gesture-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: rgba(13, 27, 48, 0.65);
+      border: 1px solid rgba(140, 198, 255, 0.14);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .kbd {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #d8eeff;
+      background: rgba(58, 149, 255, 0.2);
+      border: 1px solid rgba(114, 186, 255, 0.4);
+      border-radius: 8px;
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+
+    .gesture-text {
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    /* 安装步骤 */
+    .steps-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+    }
+
+    .step-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4aa3ff, #2563eb);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+    }
+
+    .step-card h4 {
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .step-card p {
+      font-size: 13.5px;
+      color: var(--text-sub);
+    }
+
+    .tip-box {
+      margin-top: 22px;
+      padding: 16px 20px;
+      border-radius: 12px;
+      background: rgba(255, 209, 102, 0.09);
+      border: 1px solid rgba(255, 209, 102, 0.3);
+      font-size: 13.5px;
+      color: #ffe8b0;
+    }
+
+    /* 下载卡片 */
+    .download-panel {
+      background: linear-gradient(145deg, rgba(22, 48, 84, 0.78), rgba(11, 24, 44, 0.88));
+      border: 1px solid rgba(132, 198, 255, 0.3);
+      border-radius: 20px;
+      padding: 36px 28px;
+      text-align: center;
+    }
+
+    .quark-code-row {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: rgba(8, 18, 34, 0.65);
+      border: 1px solid rgba(140, 198, 255, 0.2);
+      font-size: 13.5px;
+      color: var(--text-sub);
+    }
+
+    .copy-btn {
+      background: rgba(74, 163, 255, 0.22);
+      color: #e6f4ff;
+      border: 1px solid rgba(120, 192, 255, 0.4);
+      border-radius: 7px;
+      padding: 3px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(74, 163, 255, 0.36);
+    }
+
+    footer {
+      text-align: center;
+      padding: 34px 24px 48px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(140, 198, 255, 0.1);
+      margin-top: 32px;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+      .hero {
+        padding-top: 52px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="page-wrap">
+    <header>
+      <div class="nav-inner">
+        <a class="brand" href="#">
+          <span class="brand-icon">❄</span>
+          <span>Snowfall</span>
+        </a>
+        <nav class="nav-links">
+          <a href="#showcase">效果展示</a>
+          <a href="#features">核心功能</a>
+          <a href="#gestures">互动玩法</a>
+          <a href="#install">安装教程</a>
+          <a href="#download">立即下载</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="badge">
+          <span>❄</span>
+          <span id="version-badge">v1.0.0 · Windows 10 / 11 开箱即用</span>
+        </div>
+        <h1>让你的 Windows 桌面<br />温柔下起一场雪</h1>
+        <p class="hero-desc">
+          Snowfall 是一款轻量、纯净、无干扰的桌面雪景微生态应用。晶莹六瓣雪花飘落于窗口与 Dock 栏顶部，
+          还有小企鹅、小白熊、小驯鹿、圣诞小精灵与推雪车陪你度过整个冬天。
+        </p>
+
+        <div class="cta-group">
+          <a id="hero-quark-btn" class="btn btn-primary" href="#" target="_blank" rel="noopener">
+            ☁ 夸克网盘高速下载
+          </a>
+          <a id="hero-github-btn" class="btn btn-secondary" href="#" target="_blank" rel="noopener">
+            ⬇ GitHub Releases 下载
+          </a>
+        </div>
+
+        <div class="meta-row">
+          <span>✓ 内置 .NET 8 运行时，零依赖安装</span>
+          <span>✓ 全局鼠标穿透，不影响办公</span>
+          <span>✓ 全屏游戏 / 视频自动休眠</span>
+          <span>✓ 适配高 DPI 与澄台 ClearDock</span>
+        </div>
+      </section>
+
+      <section id="showcase">
+        <h2 class="section-title">实机桌面效果展示</h2>
+        <p class="section-sub">六瓣飘雪、奶油厚雪、降落伞企鹅、5 层旋转圣诞树、推雪车与极简毛玻璃控制面板</p>
+        <div class="showcase-grid">
+          <div class="showcase-card">
+            <img src="images/preview.png" alt="Snowfall 桌面实机雪景效果" loading="lazy" />
+            <div class="showcase-caption">桌面实机效果：降落伞小企鹅、旋转圣诞树、推雪车、雪人与多萌宠互动</div>
+          </div>
+          <div class="showcase-card">
+            <img src="images/panel.png" alt="Snowfall 极简毛玻璃控制面板" loading="lazy" style="object-fit: contain; background: rgba(9, 20, 38, 0.7);" />
+            <div class="showcase-caption">极简深色毛玻璃控制面板（Ctrl + Alt + S 随时呼出）</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features">
+        <h2 class="section-title">为什么你会喜欢 Snowfall</h2>
+        <p class="section-sub">100% 程序化矢量绘制，低占用、零广告、每一处细节都为桌面氛围打磨</p>
+
+        <div class="features-grid">
+          <div class="card">
+            <span class="card-emoji">❄️</span>
+            <h3>六瓣冰晶雪花与奶油厚雪</h3>
+            <p>4 种程序化冰晶雪花缓缓自转飘落；屏幕底部、标准窗口以及澄台 Dock 栏顶边会自然堆积起伏绵软的奶油厚雪，拖动或关闭窗口即刻触发雪崩。</p>
+          </div>
+          <div class="card">
+            <span class="card-emoji">🐧</span>
+            <h3>4 位冬日萌宠与趣味道具</h3>
+            <p>小企鹅、圣诞小白熊、鲁道夫小驯鹿与圣诞小精灵悠闲漫步，会踩滑雪板、坐小雪橇、捧热可可取暖、架梯子爬上 Dock、乘气球飞上高处窗口，高空下落还会自动撑降落伞。</p>
+          </div>
+          <div class="card">
+            <span class="card-emoji">🚜</span>
+            <h3>自动推雪车清雪闭环</h3>
+            <p>当底部或 Dock 栏积雪过厚时，迷你推雪车会自动驶出铲雪并喷溅扬雪粒子，开到 Dock 边缘还会顺着边缘真实滑落到底部，支持面板一键派出。</p>
+          </div>
+          <div class="card">
+            <span class="card-emoji">🛷</span>
+            <h3>圣诞雪橇撒随机惊喜礼盒</h3>
+            <p>驯鹿拉着圣诞雪橇从桌面高空划过，沿途撒下随机倾角落地的彩色礼物盒；点击或倒计时结束会自动炸出五彩烟花、升空星星、爱心或滚动大雪球。</p>
+          </div>
+          <div class="card">
+            <span class="card-emoji">🎄</span>
+            <h3>角落 5 层 3D 自转圣诞树</h3>
+            <p>桌面左下角常驻 5 层螺旋流光灯带圣诞树与礼物堆，点击即可 Q 弹蹦跳、加速旋转、触发自下而上流光波纹并切换 3 套节日灯色主题。</p>
+          </div>
+          <div class="card">
+            <span class="card-emoji">⚡</span>
+            <h3>极致轻量与全屏自动休眠</h3>
+            <p>零全局鼠标钩子，不触发杀毒软件误报；检测到全屏游戏、全屏视频或演示模式自动隐藏暂停，CPU / GPU 占用归零，兼容 Wallpaper Engine。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="gestures">
+        <h2 class="section-title">桌面互动手势速查</h2>
+        <p class="section-sub">全程保持桌面鼠标穿透，随时伸手就能和雪景、萌宠玩耍</p>
+
+        <div class="gesture-grid">
+          <div class="gesture-item">
+            <span class="kbd">左键按住拖小人</span>
+            <div class="gesture-text">直接拎起任意萌宠在桌面移动，松手甩出后高空会自动撑开降落伞飘落。</div>
+          </div>
+          <div class="gesture-item">
+            <span class="kbd">鼠标停在小人头顶</span>
+            <div class="gesture-text">触发“摸头杀”，小家伙会眯起弯弯笑眼享受并冒出粉红小爱心。</div>
+          </div>
+          <div class="gesture-item">
+            <span class="kbd">Ctrl + 鼠标左键</span>
+            <div class="gesture-text">在底部、Dock 栏或任意窗口顶部的积雪上点击，亲手堆出一个带配饰的雪人。</div>
+          </div>
+          <div class="gesture-item">
+            <span class="kbd">Alt + 鼠标左键</span>
+            <div class="gesture-text">亲手揉出一颗可滚动大雪球并推出去，滚过积雪会越滚越大，滚到边缘自动坠落。</div>
+          </div>
+          <div class="gesture-item">
+            <span class="kbd">左键点树 / 雪人 / 礼盒</span>
+            <div class="gesture-text">点圣诞树加速转圈换灯色；点雪人炸成 3 颗滚动雪球；点礼物盒提前拆开看惊喜。</div>
+          </div>
+          <div class="gesture-item">
+            <span class="kbd">Ctrl + Alt + S</span>
+            <div class="gesture-text">随时呼出或隐藏极简毛玻璃控制面板（也可直接点击 Dock 栏 / 托盘雪花图标）。</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="install">
+        <h2 class="section-title">三步安装教程</h2>
+        <p class="section-sub">已内置完整 .NET 8 运行时，任意 64 位 Windows 10 / 11 电脑开箱即用</p>
+
+        <div class="steps-list">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h4>下载安装包</h4>
+            <p>点击页面中的夸克网盘或 GitHub Releases 按钮，获取最新版的 <code>Snowfall_Setup.exe</code>。</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h4>通过 SmartScreen 提示</h4>
+            <p>因独立个人软件暂未购买昂贵商业代码签名，若 Windows 弹出蓝色保护窗口，请点击<strong>「更多信息」→「仍要运行」</strong>。</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h4>一键安装并启动</h4>
+            <p>按中文向导点击下一步（默认安装到用户目录，无需管理员权限），最后勾选<strong>「立即启动 Snowfall」</strong>即可下雪。</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">4</div>
+            <h4>自由定制体验</h4>
+            <p>在控制面板中自由切换小雪 / 中雪 / 暴雪、彩灯串、推雪车、圣诞雪橇、角落圣诞树和桌面萌宠开关。</p>
+          </div>
+        </div>
+
+        <div class="tip-box">
+          💡 <strong>使用小贴士：</strong>Snowfall 自动过滤了第三方透明抠图异形窗口，防止积雪悬空；同时定向适配了澄台（ClearDock）的 Dock 栏与搜索胶囊。卸载时只需在 Windows「设置 → 应用」或开始菜单点击「卸载 Snowfall」即可彻底清理干净。
+        </div>
+      </section>
+
+      <section id="download">
+        <div class="download-panel">
+          <h2 class="section-title" style="margin-bottom: 10px;">准备好让桌面下雪了吗？</h2>
+          <p class="section-sub" id="download-meta" style="margin-bottom: 24px;">
+            最新版本 v1.0.0 · 适用系统：Windows 10 / 11 (64位) · 大小约 66.4 MB（含 .NET 8 运行时）
+          </p>
+
+          <div class="cta-group">
+            <a id="bottom-quark-btn" class="btn btn-primary" href="#" target="_blank" rel="noopener">
+              ☁ 夸克网盘下载 Snowfall_Setup.exe
+            </a>
+            <a id="bottom-github-btn" class="btn btn-secondary" href="#" target="_blank" rel="noopener">
+              ⬇ GitHub Releases 备用下载
+            </a>
+          </div>
+
+          <div id="quark-code-box" class="quark-code-row" style="display: none;">
+            <span>夸克网盘提取码：<strong id="quark-code-text"></strong></span>
+            <button id="copy-code-btn" class="copy-btn" type="button">复制提取码</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Snowfall · 轻量级 Windows 桌面雪景与冬日微生态应用</p>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 【一站式下载链接配置区】
+    // 以后更换夸克网盘链接、提取码、版本号或 GitHub 仓库地址，只需修改这里！
+    // =========================================================================
+    const DOWNLOAD_CONFIG = {
+      version: "v1.0.0",
+      fileSize: "66.4 MB",
+      // 夸克网盘分享链接（以后换链接只改这里）：
+      quarkUrl: "https://pan.quark.cn/s/2962c4a051f4",
+      // 如果夸克网盘设置了提取码填在这里；不需要提取码则留空 ""
+      quarkCode: "",
+      // GitHub Releases 安装包直链：
+      githubReleaseUrl: "https://github.com/hfy925504732-sys/Snowfall/releases/download/v1.0.0/Snowfall_Setup.exe"
+    };
+
+    // 自动绑定配置到全页所有按钮与版本文案
+    (function applyDownloadConfig() {
+      document.getElementById("version-badge").textContent =
+        `${DOWNLOAD_CONFIG.version} · Windows 10 / 11 开箱即用`;
+      document.getElementById("download-meta").textContent =
+        `最新版本 ${DOWNLOAD_CONFIG.version} · 适用系统：Windows 10 / 11 (64位) · 大小约 ${DOWNLOAD_CONFIG.fileSize}（含 .NET 8 运行时）`;
+
+      const quarkBtns = [
+        document.getElementById("hero-quark-btn"),
+        document.getElementById("bottom-quark-btn")
+      ];
+      quarkBtns.forEach(btn => {
+        btn.href = DOWNLOAD_CONFIG.quarkUrl;
+      });
+
+      const ghBtns = [
+        document.getElementById("hero-github-btn"),
+        document.getElementById("bottom-github-btn")
+      ];
+      ghBtns.forEach(btn => {
+        btn.href = DOWNLOAD_CONFIG.githubReleaseUrl;
+      });
+
+      if (DOWNLOAD_CONFIG.quarkCode && DOWNLOAD_CONFIG.quarkCode.trim() !== "") {
+        const box = document.getElementById("quark-code-box");
+        const codeText = document.getElementById("quark-code-text");
+        const copyBtn = document.getElementById("copy-code-btn");
+        codeText.textContent = DOWNLOAD_CONFIG.quarkCode.trim();
+        box.style.display = "inline-flex";
+        copyBtn.addEventListener("click", () => {
+          navigator.clipboard?.writeText(DOWNLOAD_CONFIG.quarkCode.trim()).then(() => {
+            copyBtn.textContent = "已复制 ✓";
+            setTimeout(() => (copyBtn.textContent = "复制提取码"), 1800);
+          });
+        });
+      }
+    })();
+
+    // 页面轻盈背景飘雪动效
+    (function initHeroSnow() {
+      const canvas = document.getElementById("snow-canvas");
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0;
+      const flakes = [];
+      const COUNT = 72;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+
+      function spawn(randomY) {
+        const depth = 0.35 + Math.random() * 0.65;
+        return {
+          x: Math.random() * w,
+          y: randomY ? Math.random() * h : -12,
+          r: 1.2 + depth * 2.4,
+          vy: 18 + depth * 38,
+          phase: Math.random() * Math.PI * 2,
+          amp: 12 + depth * 18,
+          alpha: 0.25 + depth * 0.55
+        };
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+      for (let i = 0; i < COUNT; i++) flakes.push(spawn(true));
+
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.phase += dt * 1.1;
+          f.x += Math.sin(f.phase) * f.amp * dt;
+          f.y += f.vy * dt;
+
+          if (f.y > h + 10) {
+            flakes[i] = spawn(false);
+            continue;
+          }
+          if (f.x < -10) f.x = w + 10;
+          if (f.x > w + 10) f.x = -10;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(236, 246, 255, ${f.alpha.toFixed(2)})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

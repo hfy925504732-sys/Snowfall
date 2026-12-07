@@ -1,0 +1,17 @@
+# .NET 构建与发布产物
+bin/
+obj/
+publish/
+*.user
+*.suo
+*.cache
+
+# 大体积安装包（建议上传至 GitHub Releases 或夸克网盘，不要提交进 Git 仓库）
+Snowfall_Setup.exe
+*.log
+
+# IDE / 系统临时文件
+.vs/
+.vscode/
+Thumbs.db
+.DS_Store
