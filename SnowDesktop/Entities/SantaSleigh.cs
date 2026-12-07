@@ -119,10 +119,9 @@ internal sealed class SantaSleigh : IDisposable
         _rudolphNosePaint = new SKPaint { Color = new SKColor(255, 62, 68, 255), IsAntialias = true, Style = SKPaintStyle.Fill };
         _noseGlowPaint = new SKPaint
         {
-            Color = new SKColor(255, 96, 86, 120),
+            Color = new SKColor(255, 96, 86, 75),
             IsAntialias = true,
-            Style = SKPaintStyle.Fill,
-            MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 5f)
+            Style = SKPaintStyle.Fill
         };
         _reinPaint = new SKPaint { Color = new SKColor(246, 212, 118, 200), IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 1.2f };
         _giftBoxPaint = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Fill };

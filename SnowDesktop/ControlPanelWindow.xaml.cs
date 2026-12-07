@@ -14,13 +14,13 @@ namespace SnowDesktop;
 /// </summary>
 public partial class ControlPanelWindow : Window
 {
-    private readonly OverlayWindow _overlay;
+    private readonly NativeOverlayWindow _overlay;
     private readonly Action _onExitRequested;
     private bool _isLoaded;
     private IntPtr _bigIconHandle;
     private IntPtr _smallIconHandle;
 
-    internal ControlPanelWindow(OverlayWindow overlay, Action onExitRequested)
+    internal ControlPanelWindow(NativeOverlayWindow overlay, Action onExitRequested)
     {
         InitializeComponent();
         _overlay = overlay;

@@ -179,8 +179,7 @@ internal sealed class SnowEngine : IDisposable
         _lightGlowPaint = new SKPaint
         {
             IsAntialias = true,
-            Style = SKPaintStyle.Fill,
-            MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 4.5f)
+            Style = SKPaintStyle.Fill
         };
 
         _lightBulbPaint = new SKPaint

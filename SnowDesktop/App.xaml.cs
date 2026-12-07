@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows;
+using SnowDesktop.Native;
 using Forms = System.Windows.Forms;
 
 namespace SnowDesktop;
@@ -14,7 +15,7 @@ public partial class App : System.Windows.Application
 
     private Mutex? _singleInstanceMutex;
     private bool _ownsMutex;
-    private OverlayWindow? _overlayWindow;
+    private NativeOverlayWindow? _overlayWindow;
     private ControlPanelWindow? _controlPanel;
     private Forms.NotifyIcon? _trayIcon;
     private Icon? _generatedIcon;
@@ -35,8 +36,8 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        _overlayWindow = new OverlayWindow();
-        _overlayWindow.Show();
+        _overlayWindow = new NativeOverlayWindow(Dispatcher);
+        _overlayWindow.Start();
 
         _controlPanel = new ControlPanelWindow(_overlayWindow, ExitApplication);
         _overlayWindow.ToggleControlPanelRequested += () => _controlPanel?.TogglePanelVisibility();
@@ -90,7 +91,7 @@ public partial class App : System.Windows.Application
         _controlPanel?.Close();
         _controlPanel = null;
 
-        _overlayWindow?.Close();
+        _overlayWindow?.Dispose();
         _overlayWindow = null;
 
         Shutdown();

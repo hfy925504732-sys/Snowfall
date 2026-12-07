@@ -102,10 +102,9 @@ internal sealed class Snowplow : IDisposable
 
         _headlightGlowPaint = new SKPaint
         {
-            Color = new SKColor(255, 244, 196, 56),
+            Color = new SKColor(255, 244, 196, 42),
             IsAntialias = true,
-            Style = SKPaintStyle.Fill,
-            MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 6f)
+            Style = SKPaintStyle.Fill
         };
 
         _headlightCorePaint = new SKPaint

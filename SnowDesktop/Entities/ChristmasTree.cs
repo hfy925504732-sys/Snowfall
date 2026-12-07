@@ -109,12 +109,11 @@ internal sealed class ChristmasTree : IDisposable
 
         _ribbonGlowPaint = new SKPaint
         {
-            Color = new SKColor(255, 224, 120, 95),
+            Color = new SKColor(255, 224, 120, 62),
             IsAntialias = true,
             Style = SKPaintStyle.Stroke,
-            StrokeWidth = 4.2f,
-            StrokeCap = SKStrokeCap.Round,
-            MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 3.0f)
+            StrokeWidth = 5.4f,
+            StrokeCap = SKStrokeCap.Round
         };
         _ribbonLinePaint = new SKPaint
         {
@@ -127,10 +126,9 @@ internal sealed class ChristmasTree : IDisposable
 
         _starOuterGlowPaint = new SKPaint
         {
-            Color = new SKColor(255, 222, 92, 115),
+            Color = new SKColor(255, 222, 92, 68),
             IsAntialias = true,
-            Style = SKPaintStyle.Fill,
-            MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 9.5f)
+            Style = SKPaintStyle.Fill
         };
         _starInnerGlowPaint = new SKPaint
         {
@@ -143,8 +141,7 @@ internal sealed class ChristmasTree : IDisposable
         _ornamentGlowPaint = new SKPaint
         {
             IsAntialias = true,
-            Style = SKPaintStyle.Fill,
-            MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 4.8f)
+            Style = SKPaintStyle.Fill
         };
         _ornamentPaint = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Fill };
         _candyRedPaint = new SKPaint { Color = new SKColor(236, 62, 72, 254), IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 2.4f, StrokeCap = SKStrokeCap.Round };
